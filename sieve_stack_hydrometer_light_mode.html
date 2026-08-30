@@ -1,0 +1,347 @@
+<h2 class="sr-only">Two realistic particle size analysis simulations. In the sieve view a shaker drives grains down a stack of meshes until each grain is trapped on the first opening smaller than itself, and a live bar chart shows the mass retained on every sieve. In the hydrometer view an initially uniform suspension clears from the top down as sand, silt and clay settle at speeds set by Stokes' law, with a floating hydrometer sinking as the suspension thins.</h2>
+<style>
+:root {
+  --surface-0: #ffffff;
+  --surface-1: #ffffff;
+  --text-primary: #1a1a1a;
+  --text-secondary: #666666;
+  --text-muted: #999999;
+  --border-strong: #cccccc;
+  --radius: 4px;
+  --bg-accent: #e8f0ff;
+  --text-accent: #0c447c;
+  --border-accent: #85b7eb;
+}
+body { background-color: #ffffff; }
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.b{font-size:12.5px;padding:7px 12px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:transparent;cursor:pointer;color:var(--text-primary)}
+.b.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.mc{background:var(--surface-1);border-radius:var(--radius);padding:9px 12px}
+.mc .lab{font-size:11.5px;color:var(--text-secondary)}
+.mc .val{font-size:19px;font-weight:500;color:var(--text-primary)}
+.lg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
+.sw{width:13px;height:13px;border-radius:3px;display:inline-block}
+</style>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px">
+  <button class="b on" id="m1" onclick="setM(1)">Sieve analysis</button>
+  <button class="b" id="m2" onclick="setM(2)">Hydrometer</button>
+</div>
+
+<svg width="100%" viewBox="0 0 680 470" role="img">
+<title>Sieve stack and hydrometer sedimentation cylinder</title>
+<desc>Sieve view: a stack of six frames of decreasing opening size on a mechanical shaker, with grains falling through the meshes they fit and coming to rest on the one they cannot pass. Hydrometer view: a glass cylinder of soil suspension in which particles fall at speeds proportional to the square of their diameter, so a clear zone grows downward from the surface while the finest clay stays suspended.</desc>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0%" stop-color="#8E8C85"/><stop offset="18%" stop-color="#D5D3CC"/>
+  <stop offset="52%" stop-color="#A9A69E"/><stop offset="84%" stop-color="#CFCDC6"/>
+  <stop offset="100%" stop-color="#83817A"/>
+</linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+  <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+  <stop offset="78%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.4"/>
+</linearGradient>
+<clipPath id="cylClip"><rect x="96" y="86" width="150" height="316"/></clipPath>
+</defs>
+
+<!-- ============ SIEVE VIEW ============ -->
+<g id="viewS">
+  <g id="stack">
+    <g id="deckG"></g>
+    <g id="grainG"></g>
+  </g>
+  <rect x="70" y="418" width="300" height="30" rx="5" fill="#5E5C57"/>
+  <rect x="88" y="404" width="264" height="16" rx="3" fill="#77746D"/>
+  <circle id="knob" cx="344" cy="433" r="8" fill="#C8C5BE" stroke="#4A4844" stroke-width="1"/>
+  <text class="ts" x="220" y="440" text-anchor="middle" fill="#EDEBE6">mechanical shaker</text>
+
+  <g id="barsG"></g>
+  <text class="ts" x="530" y="72" text-anchor="middle" fill="var(--text-secondary)">mass retained on each sieve</text>
+</g>
+
+<!-- ============ HYDROMETER VIEW ============ -->
+<g id="viewH" opacity="0">
+  <rect x="96" y="86" width="150" height="316" rx="10" fill="#EAF2FA"/>
+  <g clip-path="url(#cylClip)">
+    <rect id="susp" x="96" y="86" width="150" height="316" fill="#B08A63" opacity="0.55"/>
+    <rect id="clearZ" x="96" y="86" width="150" height="0" fill="#DCEBF9" opacity="0.85"/>
+    <g id="partG"></g>
+    <rect id="sedi" x="96" y="396" width="150" height="6" fill="#8A6A3E"/>
+  </g>
+  <rect x="96" y="86" width="150" height="316" rx="10" fill="url(#glass)"/>
+  <rect x="96" y="86" width="150" height="316" rx="10" fill="none" stroke="var(--text-primary)" stroke-width="2.5"/>
+  <g id="gradG"></g>
+  <g id="hydG"></g>
+  <line id="frontL" x1="96" y1="86" x2="246" y2="86" stroke="#185FA5" stroke-width="1.5" stroke-dasharray="5 4" opacity="0"/>
+
+  <g id="hbarsG"></g>
+  <text class="ts" x="470" y="72" text-anchor="middle" fill="var(--text-secondary)">fraction still suspended</text>
+</g>
+
+<text class="th" x="340" y="466" text-anchor="middle" id="big"></text>
+</svg>
+
+<div id="legS" style="display:flex;gap:15px;flex-wrap:wrap;margin:4px 0 0">
+  <span class="lg"><span class="sw" style="background:#7A5E37"></span>gravel</span>
+  <span class="lg"><span class="sw" style="background:#C79A4E"></span>coarse sand</span>
+  <span class="lg"><span class="sw" style="background:#DDBE78"></span>fine sand</span>
+  <span class="lg"><span class="sw" style="background:#B07E5A"></span>silt</span>
+  <span class="lg"><span class="sw" style="background:#8F5F86"></span>clay</span>
+</div>
+
+<div style="display:flex;align-items:center;gap:12px;margin:14px 0 0">
+  <label style="font-size:13px;color:var(--text-secondary);min-width:104px" id="tLab">Shaking time</label>
+  <input type="range" id="sl" min="0" max="1000" step="1" value="0" style="flex:1" oninput="jump(this.value)">
+  <span style="font-size:14px;font-weight:500;min-width:60px;text-align:right" id="tOut">0 s</span>
+</div>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0">
+  <button class="b" id="pb" onclick="go()"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
+  <button class="b" onclick="rst()"><i class="ti ti-refresh" aria-hidden="true"></i> Reset</button>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:10px;margin:14px 0 0">
+  <div class="mc"><div class="lab">Separates by</div><div class="val" id="k1">Opening size</div></div>
+  <div class="mc"><div class="lab">Range covered</div><div class="val" id="k2">&gt; 0.075 mm</div></div>
+  <div class="mc"><div class="lab" id="k3l">Grains sorted</div><div class="val" id="k3">0%</div></div>
+  <div class="mc"><div class="lab" id="k4l">Finest resolved</div><div class="val" id="k4">0.075 mm</div></div>
+</div>
+
+<script>
+(function(){
+var mode=1, prog=0, playing=false, raf=null, last=null;
+function E(i){return document.getElementById(i);}
+function rnd(s){var x=Math.sin(s*127.1)*43758.5453;return x-Math.floor(x);}
+function blob(cx,cy,r,seed,fill){
+  var n=7,p='';
+  for(var i=0;i<n;i++){
+    var a=i/n*Math.PI*2, rr=r*(0.78+rnd(seed+i*3.7)*0.44);
+    p+=(i?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1);
+  }
+  return '<path d="'+p+'Z" fill="'+fill+'" stroke="rgba(40,28,12,0.35)" stroke-width="0.5"/>';
+}
+
+/* ---------- sieve setup ---------- */
+var decks=[
+ {y:104,label:'No. 4',mm:'4.75 mm',gap:11},
+ {y:158,label:'No. 10',mm:'2.00 mm',gap:8},
+ {y:212,label:'No. 40',mm:'0.425 mm',gap:5.5},
+ {y:266,label:'No. 100',mm:'0.150 mm',gap:3.6},
+ {y:320,label:'No. 200',mm:'0.075 mm',gap:2.2},
+ {y:374,label:'Pan',mm:'< 0.075 mm',gap:0}];
+var DH=48, DX=76, DW=272;
+var cols=['#7A5E37','#C79A4E','#C79A4E','#DDBE78','#B07E5A','#8F5F86'];
+var rads=[7.5,5.4,3.9,2.8,1.9,1.4];
+var grains=[], perLvl=[0,0,0,0,0,0];
+(function(){
+  var mix=[0,0,1,1,1,1,2,2,2,2,2,3,3,3,4,4,5];
+  for(var i=0;i<62;i++){
+    var lvl=mix[Math.floor(rnd(i*1.7)*mix.length)];
+    var j=perLvl[lvl]++;
+    var r=rads[lvl], per=Math.max(3,Math.floor((DW-24)/(2*r+3)));
+    var row=Math.floor(j/per), col=j%per;
+    grains.push({lvl:lvl,r:r,c:cols[lvl],seed:i*5.3,
+      tx:DX+14+r+col*(2*r+3),
+      ty:decks[lvl].y+DH-4-r-row*(2*r+2),
+      sx:DX+22+rnd(i+9)*(DW-44),
+      delay:rnd(i+3)*0.32});
+  }
+})();
+function drawDecks(){
+  var s='';
+  for(var i=0;i<decks.length;i++){
+    var d=decks[i];
+    s+='<rect x="'+(DX-6)+'" y="'+d.y+'" width="'+(DW+12)+'" height="8" rx="2" fill="url(#steel)"/>';
+    s+='<rect x="'+DX+'" y="'+(d.y+8)+'" width="'+DW+'" height="'+(DH-8)+'" fill="none"/>';
+    s+='<rect x="'+DX+'" y="'+d.y+'" width="7" height="'+DH+'" fill="url(#steel)"/>';
+    s+='<rect x="'+(DX+DW-7)+'" y="'+d.y+'" width="7" height="'+DH+'" fill="url(#steel)"/>';
+    if(d.gap>0){
+      for(var x=DX+8;x<DX+DW-8;x+=d.gap*1.9){
+        s+='<line x1="'+x.toFixed(1)+'" y1="'+(d.y+DH-3)+'" x2="'+Math.min(x+d.gap,DX+DW-8).toFixed(1)+'" y2="'+(d.y+DH-3)+'" stroke="#6E6B64" stroke-width="2.2"/>';
+      }
+    } else {
+      s+='<rect x="'+DX+'" y="'+(d.y+DH-5)+'" width="'+DW+'" height="5" fill="url(#steel)"/>';
+    }
+    s+='<text class="ts" x="'+(DX+DW+14)+'" y="'+(d.y+22)+'" fill="var(--text-primary)">'+d.label+'</text>';
+    s+='<text class="ts" x="'+(DX+DW+14)+'" y="'+(d.y+38)+'" fill="var(--text-secondary)">'+d.mm+'</text>';
+  }
+  E('deckG').innerHTML=s;
+}
+function drawSieve(p){
+  var shaking=playing&&p<1;
+  var jx=shaking?Math.sin(p*190)*2.6:0, jy=shaking?Math.sin(p*310)*1.5:0;
+  E('stack').setAttribute('transform','translate('+jx.toFixed(2)+','+jy.toFixed(2)+')');
+  E('knob').setAttribute('transform','rotate('+(p*1800).toFixed(0)+' 344 433)');
+  var s='';
+  for(var i=0;i<grains.length;i++){
+    var g=grains[i];
+    var q=Math.max(0,Math.min(1,(p-g.delay)/0.62));
+    var e=q<0.5?2*q*q:1-Math.pow(-2*q+2,2)/2;
+    var y=54+(g.ty-54)*e;
+    var x=g.sx+(g.tx-g.sx)*e;
+    if(q>0&&q<1)x+=Math.sin(p*40+i)*1.6;
+    s+=blob(x,y,g.r,g.seed,g.c);
+  }
+  E('grainG').innerHTML=s;
+
+  var bs='', maxN=Math.max.apply(null,perLvl);
+  for(var k=0;k<6;k++){
+    var frac=0;
+    for(var m=0;m<grains.length;m++){
+      if(grains[m].lvl!==k)continue;
+      frac+=Math.max(0,Math.min(1,(p-grains[m].delay)/0.62));
+    }
+    var w=(perLvl[k]?frac/maxN:0)*160;
+    bs+='<rect x="418" y="'+(decks[k].y+14)+'" width="160" height="17" rx="3" fill="var(--surface-1)"/>';
+    bs+='<rect x="418" y="'+(decks[k].y+14)+'" width="'+w.toFixed(1)+'" height="17" rx="3" fill="'+cols[k]+'"/>';
+    bs+='<text class="ts" x="588" y="'+(decks[k].y+27)+'" fill="var(--text-secondary)">'+Math.round(frac)+'</text>';
+  }
+  E('barsG').innerHTML=bs;
+
+  var done=Math.round(p*100);
+  E('k3').textContent=done+'%';
+  E('big').textContent = p<0.04?'stack loaded — largest openings on top, pan at the bottom'
+    : (p<1?'shaking — every grain drops until it meets an opening it cannot pass'
+    : 'each layer now holds only grains between two known sizes');
+}
+
+/* ---------- hydrometer setup ---------- */
+var CT=90, CB=396, CL=100, CR=242;
+var classes=[{d:0.30,c:'#C79A4E',n:'coarse sand',r:4.2},
+             {d:0.12,c:'#DDBE78',n:'fine sand',r:2.9},
+             {d:0.02,c:'#B07E5A',n:'silt',r:1.8},
+             {d:0.002,c:'#8F5F86',n:'clay',r:1.1}];
+var parts=[];
+(function(){
+  var mix=[0,0,1,1,1,2,2,2,2,3,3,3,3,3];
+  for(var i=0;i<150;i++){
+    var ci=mix[Math.floor(rnd(i*2.3)*mix.length)];
+    parts.push({ci:ci,x:CL+6+rnd(i+5)*(CR-CL-12),y0:CT+4+rnd(i+17)*(CB-CT-14),
+      jit:rnd(i+31),seed:i*3.1});
+  }
+})();
+function tsec(p){return Math.pow(10,p*4.95);}      /* 1 s → ~89 000 s (24 h) */
+function fmt(t){
+  if(t<60)return t.toFixed(0)+' s';
+  if(t<3600)return (t/60).toFixed(t<600?1:0)+' min';
+  return (t/3600).toFixed(1)+' h';
+}
+function drawGrads(){
+  var s='';
+  for(var i=0;i<=10;i++){
+    var y=CT+ (CB-CT)*i/10;
+    s+='<line x1="'+(CR-2)+'" y1="'+y.toFixed(1)+'" x2="'+(CR-(i%5?9:16))+'" y2="'+y.toFixed(1)+'" stroke="var(--text-secondary)" stroke-width="1"/>';
+  }
+  E('gradG').innerHTML=s;
+}
+function drawHyd(p){
+  var t=tsec(p);
+  var K=0.34;                                  /* Stokes: full-fall time = K / d^2 */
+  var s='', suspended=[0,0,0,0], total=[0,0,0,0];
+  for(var i=0;i<parts.length;i++){
+    var pt=parts[i], cd=classes[pt.ci];
+    total[pt.ci]++;
+    var tf=K/(cd.d*cd.d);
+    var frac=Math.min(1,t/tf);
+    var y=pt.y0+(CB-6-pt.y0)*frac*(0.85+pt.jit*0.3);
+    if(y>CB-6)y=CB-6-pt.jit*3;
+    if(frac<1)suspended[pt.ci]++;
+    s+=blob(pt.x,y,cd.r,pt.seed,cd.c);
+  }
+  E('partG').innerHTML=s;
+
+  /* clear zone: fastest remaining particle defines the front */
+  var vTop=(CB-CT)/(K/(classes[0].d*classes[0].d));
+  var frontDrop=0;
+  for(var c=0;c<classes.length;c++){
+    if(suspended[c]>0){
+      var v=(CB-CT)/(K/(classes[c].d*classes[c].d));
+      frontDrop=Math.min(CB-CT, v*t);
+      break;
+    }
+  }
+  E('clearZ').setAttribute('height',frontDrop.toFixed(1));
+  var totSus=suspended[0]+suspended[1]+suspended[2]+suspended[3];
+  E('susp').setAttribute('opacity',(0.18+0.4*(totSus/parts.length)).toFixed(2));
+  var sedH=6+ (parts.length-totSus)/parts.length*26;
+  E('sedi').setAttribute('y',(CB-sedH).toFixed(1));
+  E('sedi').setAttribute('height',sedH.toFixed(1));
+  E('frontL').setAttribute('y1',(CT+frontDrop).toFixed(1));
+  E('frontL').setAttribute('y2',(CT+frontDrop).toFixed(1));
+  E('frontL').setAttribute('opacity',frontDrop>6?0.9:0);
+
+  /* hydrometer sinks as the suspension thins */
+  var depth=CT+34+ (1-totSus/parts.length)*54;
+  E('hydG').innerHTML=
+    '<ellipse cx="171" cy="'+(depth+30).toFixed(1)+'" rx="17" ry="27" fill="var(--surface-0)" stroke="var(--text-primary)" stroke-width="1.6"/>'+
+    '<rect x="166" y="'+(depth-52).toFixed(1)+'" width="10" height="56" rx="5" fill="var(--surface-0)" stroke="var(--text-primary)" stroke-width="1.6"/>'+
+    '<line x1="168" y1="'+(depth-40).toFixed(1)+'" x2="174" y2="'+(depth-40).toFixed(1)+'" stroke="var(--text-secondary)"/>'+
+    '<line x1="168" y1="'+(depth-30).toFixed(1)+'" x2="174" y2="'+(depth-30).toFixed(1)+'" stroke="var(--text-secondary)"/>'+
+    '<line x1="168" y1="'+(depth-20).toFixed(1)+'" x2="174" y2="'+(depth-20).toFixed(1)+'" stroke="var(--text-secondary)"/>';
+
+  var hs='';
+  for(var c2=0;c2<classes.length;c2++){
+    var y2=120+c2*54, f=total[c2]?suspended[c2]/total[c2]:0;
+    hs+='<text class="ts" x="330" y="'+(y2-6)+'" fill="var(--text-secondary)">'+classes[c2].n+' · '+classes[c2].d+' mm</text>';
+    hs+='<rect x="330" y="'+y2+'" width="200" height="18" rx="3" fill="var(--surface-1)"/>';
+    hs+='<rect x="330" y="'+y2+'" width="'+(f*200).toFixed(1)+'" height="18" rx="3" fill="'+classes[c2].c+'"/>';
+    hs+='<text class="ts" x="540" y="'+(y2+13)+'" fill="var(--text-secondary)">'+Math.round(f*100)+'%</text>';
+  }
+  E('hbarsG').innerHTML=hs;
+
+  var finest = suspended[3]>0 ? (suspended[2]>0 ? '0.020 mm' : '0.002 mm') : '0.002 mm';
+  E('tOut').textContent=fmt(t);
+  E('k3').textContent=Math.round((1-totSus/parts.length)*100)+'%';
+  E('k4').textContent = suspended[0]+suspended[1]>0 ? '0.075 mm' : finest;
+  E('big').textContent = t<20?'uniform suspension — every size is mixed through the whole column'
+    : (suspended[2]>0?'sand already on the bottom while silt is still falling'
+    : (suspended[3]>0?'only clay is left in suspension — it needs hours'
+    : 'everything has settled'));
+}
+
+/* ---------- shared ---------- */
+function render(){
+  var p=prog;
+  if(mode===1){drawSieve(p);E('tOut').textContent=(p*90).toFixed(0)+' s';}
+  else drawHyd(p);
+}
+function setM(n){
+  stop(); mode=n; prog=0; E('sl').value=0;
+  E('m1').classList.toggle('on',n===1);
+  E('m2').classList.toggle('on',n===2);
+  E('viewS').setAttribute('opacity',n===1?1:0);
+  E('viewH').setAttribute('opacity',n===2?1:0);
+  E('legS').style.display='flex';
+  E('tLab').textContent=n===1?'Shaking time':'Settling time';
+  E('k1').textContent=n===1?'Opening size':'Settling speed';
+  E('k2').textContent=n===1?'> 0.075 mm':'< 0.075 mm';
+  E('k3l').textContent=n===1?'Grains sorted':'Settled';
+  E('k4l').textContent=n===1?'Finest resolved':'Now resolving';
+  E('k4').textContent='0.075 mm';
+  render();
+}
+function jump(v){stop();prog=parseInt(v)/1000;render();}
+function stop(){playing=false;if(raf)cancelAnimationFrame(raf);raf=null;last=null;E('pb').classList.remove('on');}
+function go(){
+  if(playing){stop();render();return;}
+  if(prog>=0.999)prog=0;
+  playing=true;E('pb').classList.add('on');
+  var dur=mode===1?7000:11000;
+  function step(ts){
+    if(!last)last=ts;
+    prog+=(ts-last)/dur; last=ts;
+    if(prog>=1){prog=1;E('sl').value=1000;render();stop();return;}
+    E('sl').value=Math.round(prog*1000);
+    render();
+    raf=requestAnimationFrame(step);
+  }
+  raf=requestAnimationFrame(step);
+}
+function rst(){stop();prog=0;E('sl').value=0;render();}
+window.setM=setM;window.jump=jump;window.go=go;window.rst=rst;
+drawDecks();drawGrads();render();
+})();
+</script>
